@@ -1,0 +1,9 @@
+# Grafana charge les tableaux de bord JSON du dossier /var/lib/grafana/dashboards.
+apiVersion: 1
+providers:
+  - name: TouchFree
+    folder: TouchFree
+    type: file
+    disableDeletion: true
+    options:
+      path: /var/lib/grafana/dashboards

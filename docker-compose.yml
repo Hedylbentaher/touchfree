@@ -1,5 +1,11 @@
-# Lancement complet en une commande :  docker compose up --build
+# Lancement complet en une commande :  docker compose up -d
 # Prerequis : le modele dans ./models (dvc pull models.dvc)
+#
+# Services :
+#   backend    API FastAPI + modele ONNX            http://localhost:8000/docs
+#   frontend   interface React (nginx)              http://localhost:8081
+#   prometheus collecte des metriques + alertes     http://localhost:9090
+#   grafana    tableaux de bord du monitoring       http://localhost:3000
 services:
   backend:
     build: ./backend
@@ -8,9 +14,13 @@ services:
       - "8000:8000"
     volumes:
       - ./models:/models:ro # le modele n'est pas dans l'image : il vient de DVC
+      - ./logs:/logs # journal des predictions (lu par la detection de derive)
+      - ./reports/drift:/reports/drift:ro # dernier rapport de derive (Evidently)
     environment:
       CONF_THRESHOLD: "0.35"
       IOU_THRESHOLD: "0.5"
+      PREDICTION_LOG: /logs/predictions.jsonl
+      DRIFT_SUMMARY: /reports/drift/latest.json
     restart: unless-stopped
 
   frontend:
@@ -21,4 +31,33 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    ports:
+      - "3000:3000"
+    environment:
+      # Demonstration locale : acces sans mot de passe, tableau TouchFree a l'accueil.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/touchfree.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
     restart: unless-stopped
