@@ -72,3 +72,9 @@ gate:
 
 mlflow:
   experiment: touchfree
+
+monitoring:
+  window: 200
+  min_rows: 50
+  drift_share: 0.5
+  interval_minutes: 10

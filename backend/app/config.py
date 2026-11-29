@@ -36,6 +36,14 @@ class Settings:
     iou_threshold: float
     max_upload_mb: float
     cors_origins: list = field(default_factory=list)
+    # Monitoring : journal des predictions (vide = desactive) et dernier rapport
+    # de derive ecrit par monitoring/drift.py.
+    prediction_log: Path | None = None
+    drift_summary: Path | None = None
+
+
+def optional_path(value):
+    return Path(value) if value else None
 
 
 def get_settings():
@@ -46,6 +54,10 @@ def get_settings():
         iou_threshold=float(os.getenv("IOU_THRESHOLD", "0.5")),
         max_upload_mb=float(os.getenv("MAX_UPLOAD_MB", "8")),
         cors_origins=os.getenv("CORS_ORIGINS", "*").split(","),
+        prediction_log=optional_path(os.getenv("PREDICTION_LOG", "")),
+        drift_summary=optional_path(
+            os.getenv("DRIFT_SUMMARY", "reports/drift/latest.json")
+        ),
     )
 
 

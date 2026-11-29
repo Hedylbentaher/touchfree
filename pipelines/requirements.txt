@@ -1,0 +1,14 @@
+# Environnement MLOps (separe du .venv de l'API) : orchestration + monitoring.
+# Python 3.10 ; installation : pip install -r pipelines/requirements.txt
+prefect==3.7.2
+fastapi==0.115.12 # le serveur Prefect 3.7 ne marche pas avec les FastAPI plus recents
+evidently==0.7.23
+pandas==2.3.3
+pyyaml==6.0.2
+requests==2.32.3
+pillow==11.2.1
+numpy==2.2.6
+onnxruntime==1.22.0
+dvc==3.67.1
+pytest==8.3.5
+onnx==1.18.0

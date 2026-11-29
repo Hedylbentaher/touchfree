@@ -235,3 +235,9 @@ mlruns/
 node_modules/
 frontend/dist/
 /models
+
+# Monitoring et orchestration
+logs/
+reports/drift/
+.mlops_backup/
+.venv-mlops/
